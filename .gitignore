@@ -1,0 +1,5 @@
+env/
+app/
+venv/
+__pycache__/
+.idea/

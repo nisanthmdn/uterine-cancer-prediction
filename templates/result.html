@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancer Prediction Result</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #800020;
+            --secondary: #4B0082;
+            --accent: #FF69B4;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: #f8f9fa;
+        }
+
+        .navbar {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .navbar-brand {
+            color: white !important;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand:hover {
+            transform: translateY(-2px);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: white !important;
+            text-decoration: none;
+            position: relative;
+            padding: 0.5rem 0;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--accent) !important;
+            transform: translateY(-2px);
+        }
+
+        .nav-link:hover::before {
+            width: 100%;
+        }
+
+        .result-card {
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            background: white;
+            padding: 2rem;
+        }
+
+        .probability-bar {
+            height: 30px;
+            border-radius: 15px;
+            background: #f0f0f0;
+            overflow: hidden;
+            position: relative;
+            margin: 1rem 0;
+        }
+
+        .probability-fill {
+            height: 100%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            transition: width 0.6s ease;
+        }
+
+        .probability-label {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: 500;
+            z-index: 1;
+        }
+
+        .parameter-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .parameter-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        .result-card {
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .probability-bar {
+            height: 30px;
+            border-radius: 15px;
+            background: #f0f0f0;
+            overflow: hidden;
+            position: relative;
+            margin: 1rem 0;
+        }
+
+        .probability-fill {
+            height: 100%;
+            transition: width 0.6s ease;
+        }
+
+        .probability-label {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: 500;
+            z-index: 1;
+        }
+
+        .parameter-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .parameter-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .parameter-value {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .back-btn {
+            border-radius: 25px;
+            padding: 0.8rem 2rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .prediction-summary {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand" href="/predict">
+                Uterine Cancer Prediction
+            </a>
+            <div class="nav-links">
+                <a class="nav-link" href="/analysis">EDA Analysis</a>
+                <a class="nav-link" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+    <div class="container py-5">
+        <div class="result-card bg-white">
+            <div class="card-header bg-primary text-white p-4">
+                <h2 class="mb-0 text-center">Cancer Prediction Analysis</h2>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="prediction-summary text-center alert alert-{{ prediction.class }}">
+                            {{ prediction.prediction }}
+                        </div>
+                        
+                        <h4 class="mb-3">Probability Distribution</h4>
+                        
+                        <!-- Positive Probability -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Positive Probability</span>
+                                <span>{{ cancer_positive_probability }}%</span>
+                            </div>
+                            <div class="probability-bar">
+                                <div class="probability-fill bg-danger" 
+                                     style="width: {{ cancer_positive_probability }}%">
+                                    <span class="probability-label">{{ cancer_positive_probability }}%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Negative Probability -->
+                        <div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Negative Probability</span>
+                                <span>{{ cancer_negative_probability }}%</span>
+                            </div>
+                            <div class="probability-bar">
+                                <div class="probability-fill bg-success" 
+                                     style="width: {{ cancer_negative_probability }}%">
+                                    <span class="probability-label">{{ cancer_negative_probability }}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h4 class="mb-4">Analysis Parameters</h4>
+                        <div class="row">
+                            {% for key, value in input_data.items() %}
+                            <div class="col-md-6 mb-3">
+                                <div class="parameter-card">
+                                    <div class="parameter-label">{{ key }}</div>
+                                    <div class="parameter-value">{{ value }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('home') }}" class="btn btn-primary back-btn">
+                        Make Another Prediction
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
